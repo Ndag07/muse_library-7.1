@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Muse Library{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Palette Hijau Baru */
+            --forest-green: #086b34;
+            --emerald: #2d6a4f;
+            --sage: #95d5b2;
+            --mint-light: #f1f8f5;
+            --moss-dark: #081c15;
+            
+            --white-pure: #ffffff;
+            --text-dark: #1a2a23;
+            --text-muted: #5a7367;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--mint-light);
+            color: var(--text-dark);
+        }
+
+        h1, h2, h3, h4, h5 {
+            font-family: 'Playfair Display', serif;
+            color: var(--forest-green);
+        }
+
+        /* Navbar Styling */
+        .navbar {
+            background-color: var(--white-pure) !important;
+            border-bottom: 2px solid var(--sage);
+            box-shadow: 0 4px 12px rgba(45, 106, 79, 0.05);
+        }
+
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: var(--forest-green) !important;
+            font-size: 1.6rem;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-link { 
+            color: var(--text-dark) !important; 
+            font-weight: 500; 
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover { 
+            color: var(--emerald) !important; 
+        }
+
+        /* Button Styling */
+        .btn-primary {
+            background-color: var(--emerald);
+            border-color: var(--emerald);
+            padding: 10px 24px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--forest-green);
+            border-color: var(--forest-green);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(45, 106, 79, 0.2);
+        }
+
+        .btn-outline-primary {
+            color: var(--emerald);
+            border-color: var(--emerald);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--emerald);
+            color: white;
+        }
+
+        /* Card & Table */
+        .card {
+            border: none;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(45, 106, 79, 0.12);
+        }
+
+        .table { 
+            --bs-table-hover-bg: #e9f5ee; 
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        /* Status Badge */
+        .badge-pending { background-color: #f39c12; color: white; }
+        .badge-approved { background-color: var(--emerald); color: white; }
+        .badge-rejected { background-color: #d90429; color: white; }
+
+        /* Footer */
+        .footer {
+            background-color: var(--forest-green);
+            color: var(--sage);
+            padding: 2rem 0;
+            margin-top: 5rem;
+        }
+
+        /* Alerts */
+        .alert {
+            border-radius: 12px;
+            border: none;
+        }
+        .alert-success { background-color: var(--sage); color: var(--moss-dark); }
+
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('main.home') }}">
+                <i class="bi bi-bookmark-star-fill me-2 text-emerald"></i>Muse Library
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link px-3" href="{{ url_for('main.home') }}"><i class="bi bi-house-door me-1"></i>Home</a>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link px-3" href="{{ url_for('main.dashboard') }}"><i class="bi bi-columns-gap me-1"></i>Dashboard</a>
+                        </li>
+                        {% if current_user.role == 'admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link px-3" href="{{ url_for('admin.manage_books') }}"><i class="bi bi-collection me-1"></i>Kelola</a>
+                        </li>
+                        {% endif %}
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-outline-danger btn-sm px-3" href="{{ url_for('auth.logout') }}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link px-3" href="{{ url_for('auth.login') }}">Login</a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-primary btn-sm px-4 rounded-pill" href="{{ url_for('auth.register') }}">Gabung</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-5" style="min-height: 70vh;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                        <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer text-center">
+        <div class="container">
+            <h5 class="text-white mb-3 font-inter">Muse Library</h5>
+            <p class="small mb-0">&copy; 2026. Dibuat dengan cinta untuk para pembaca.</p>
+            <div class="mt-3">
+                <i class="bi bi-instagram mx-2"></i>
+                <i class="bi bi-github mx-2"></i>
+                <i class="bi bi-twitter mx-2"></i>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

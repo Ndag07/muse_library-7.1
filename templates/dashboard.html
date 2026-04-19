@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Muse Library{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="bi bi-grid me-2"></i>
+    {% if current_user.role == 'admin' %}Admin Dashboard{% else %}Peminjaman Saya{% endif %}
+</h2>
+
+{% if borrows %}
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Judul Buku</th>
+                    <th>Tanggal Request</th>
+                    <th>Status</th>
+                    {# Tambahkan header Aksi jika belum ada #}
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for borrow in borrows %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ borrow.book.title }}</td>
+                    <td>{{ borrow.requested_at.strftime('%d %b %Y') }}</td>
+                    <td>
+                        {% if borrow.status == 'pending' %}
+                            <span class="badge bg-warning">Menunggu</span>
+                        {% elif borrow.status == 'approved' %}
+                            <span class="badge bg-success">Dipinjam</span>
+                        {% elif borrow.status == 'returned' %}
+                            <span class="badge bg-secondary">Dikembalikan</span>
+                        {% else %}
+                            <span class="badge bg-danger">Ditolak</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {# TOMBOL KEMBALIKAN UNTUK USER #}
+                        {% if current_user.role != 'admin' and borrow.status == 'approved' %}
+                            <form method="POST" action="{{ url_for('admin.return_book', borrow_id=borrow.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-arrow-return-left me-1"></i> Kembalikan
+                                </button>
+                            </form>
+                        {% elif borrow.status == 'pending' %}
+                            <small class="text-muted">Menunggu Persetujuan</small>
+                        {% else %}
+                            <small class="text-muted">—</small>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-inbox fs-1 text-muted"></i>
+    <p class="text-muted mt-3">Belum ada peminjaman.</p>
+</div>
+{% endif %}
+{% endblock %}
